@@ -17,7 +17,7 @@ ORGANISATEUR:
 CONCEVOIR, 0N [-id_organisateur] ORGANISATEUR, 11 EPREUVE
 
 EFFECTUER, 0N [-id_joueur] JOUEUR, 11 SOUMISSION
-CREER_EQUIPE, 0N [-id_capitaine] JOUEUR, 11 EQUIPE
+CREER_EQUIPE, 01 [-id_capitaine] JOUEUR, 11 EQUIPE
 % Cardinalite max 5 cote EQUIPE : une equipe compte 1 a 5 membres
 APPARTENIR, 01 JOUEUR, 15 EQUIPE: date_adhesion [DATE NULL]
 :
