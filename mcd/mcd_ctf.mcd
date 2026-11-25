@@ -1,0 +1,53 @@
+% MCD - Sujet 1 : plateforme CTF (EFREI XTI107)
+:
+PAYS: code_pays [CHAR(2)], nom_pays [VARCHAR(60) NOT NULL]
+RESIDER, 01 PARTICIPANT, 0N PAYS
+PARTICIPANT: id_participant [INT], 1_pseudo [VARCHAR(30) NOT NULL], 2_email [VARCHAR(120) NOT NULL], empreinte_mdp [CHAR(64) NOT NULL], date_inscription [DATE NOT NULL]
+:::
+
+:::
+% Heritage XT (exclusif + total) : un participant est soit joueur, soit organisateur
+/XT\ PARTICIPANT -> JOUEUR, ORGANISATEUR
+:::
+
+:
+JOUEUR:
+:::
+ORGANISATEUR:
+CONCEVOIR, 0N [-id_organisateur] ORGANISATEUR, 11 EPREUVE
+
+EFFECTUER, 0N [-id_joueur] JOUEUR, 11 SOUMISSION
+CREER_EQUIPE, 0N [-id_capitaine] JOUEUR, 11 EQUIPE
+% Cardinalite max 5 cote EQUIPE : une equipe compte 1 a 5 membres
+APPARTENIR, 01 JOUEUR, 15 EQUIPE: date_adhesion [DATE NULL]
+:
+DISQUALIFIER, 0N [-id_organisateur_disq] ORGANISATEUR, 01 INSCRIPTION: date_disqualification [DATETIME NULL], motif_disqualification [VARCHAR(255) NULL]
+CREER_EVENEMENT, 0N [-id_organisateur] ORGANISATEUR, 11 EVENEMENT
+:
+
+:
+EQUIPE: id_equipe [INT], 1_nom_equipe [VARCHAR(50) NOT NULL], date_creation [DATE NOT NULL]
+% INSCRIPTION : entite faible identifiee par EQUIPE + EVENEMENT
+S_INSCRIRE, _11 INSCRIPTION, 0N EQUIPE
+INSCRIPTION: _date_inscription_evt [DATETIME NOT NULL]
+CONCERNER, _11 INSCRIPTION, 0N EVENEMENT
+EVENEMENT: id_evenement [INT], nom_evenement [VARCHAR(100) NOT NULL], description_evenement [TEXT], date_heure_debut [DATETIME NOT NULL], date_heure_fin [DATETIME NOT NULL]
+:
+
+:
+POUR_LE_COMPTE_DE, 0N EQUIPE, 11 SOUMISSION
+DEBLOQUER, 0N EQUIPE, 0N INDICE: date_deblocage [DATETIME NOT NULL]
+INDICE: id_indice [INT], texte_indice [TEXT NOT NULL], cout_points [INT NOT NULL]
+AIDER, 0N EPREUVE, 11 INDICE
+PROPOSER, 1N EVENEMENT, 11 EPREUVE
+:
+
+SOUMISSION: id_soumission [INT], date_heure_soumission [DATETIME NOT NULL], flag_propose [VARCHAR(255) NOT NULL], est_valide [BOOLEAN NOT NULL]
+::
+CIBLER, 0N EPREUVE, 11 SOUMISSION
+::
+EPREUVE: id_epreuve [INT], titre [VARCHAR(100) NOT NULL], enonce [TEXT NOT NULL], difficulte [VARCHAR(9) NOT NULL], nb_points [INT NOT NULL], empreinte_flag [CHAR(64) NOT NULL]
+
+:::::
++DOMAINE: nom_domaine [VARCHAR(40)]
+RELEVER, 11 EPREUVE, 0N DOMAINE
