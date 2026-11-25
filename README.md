@@ -12,22 +12,22 @@ On a choisi le sujet 1 : la base de données d'une plateforme de CTF pour une as
 
 ## Outil
 
-Le MCD a été fait avec Mocodo (version en ligne : https://www.mocodo.net).
+Le MCD a été fait avec Mocodo (https://www.mocodo.net).
 Le fichier source est `mcd/mcd_ctf.mcd`, on peut le recharger dans Mocodo pour regénérer le schéma.
 
 ## MCD
 
 ![MCD](mcd/mcd_ctf.png)
 
-Le MLD généré à partir du MCD est dans `mcd/mld_ctf.md`.
-
 ## Choix de modélisation
 
-**Joueur / Organisateur** : on a utilisé un héritage (XT) de PARTICIPANT plutôt qu'un attribut "role". Comme ça les associations qui ne concernent que les joueurs (équipe, soumissions) ou que les organisateurs (événements, épreuves, disqualification) sont reliées directement à la bonne entité. XT veut dire qu'un participant est forcément l'un des deux, mais pas les deux.
+**Joueur / Organisateur** : on a utilisé un héritage (XT) de PARTICIPANT plutôt qu'un attribut "role". Comme ça les associations qui ne concernent que les joueurs (équipe, soumissions) ou que les organisateurs (événements, épreuves) sont reliées directement à la bonne entité. XT veut dire qu'un participant est forcément l'un des deux, mais pas les deux.
 
-**Équipe** : un joueur appartient à 0 ou 1 équipe, donc APPARTENIR est en 0,1 côté JOUEUR et la date d'adhésion est mise sur l'association. Une équipe a entre 1 et 5 membres (1,5). Le capitaine est représenté par une association à part (CREER_EQUIPE) plutôt qu'un booléen "est_capitaine", pour être sûr qu'il y a un seul capitaine par équipe (1,1). Côté JOUEUR c'est 0,1 : comme le capitaine est membre de son équipe et qu'un joueur n'a qu'une équipe, il ne peut être capitaine que d'une seule équipe.
+**Pseudo et email** : ce ne sont pas des identifiants mais ils doivent être uniques (on mettra UNIQUE dans la partie 2). On a préféré un id_participant comme identifiant pour que le pseudo puisse changer.
 
-**Inscription** : on a fait une entité INSCRIPTION (identifiée par l'équipe et l'événement) plutôt qu'une simple association entre EQUIPE et EVENEMENT. Ça permet de relier la disqualification à une inscription : on ne peut disqualifier qu'une équipe inscrite, et au maximum une fois (0,1). La date et le motif sont sur l'association DISQUALIFIER, avec l'organisateur qui l'a faite.
+**Équipe** : un joueur appartient à 0 ou 1 équipe, donc APPARTENIR est en 0,1 côté JOUEUR et la date d'adhésion est mise sur l'association. Une équipe a entre 1 et 5 membres (1,5). Le capitaine est représenté par une association à part (CREER_EQUIPE) plutôt qu'un booléen "est_capitaine", pour être sûr qu'il y a un seul capitaine par équipe (1,1).
+
+**Inscription et disqualification** : S_INSCRIRE est une association entre EQUIPE et EVENEMENT avec la date d'inscription. La disqualification est une autre association entre les mêmes entités, avec la date et le motif. On a fait deux associations plutôt que de mettre les attributs de disqualification dans S_INSCRIRE, car la plupart des équipes ne sont jamais disqualifiées (ça éviterait des attributs vides).
 
 **Soumission** : SOUMISSION est une entité et pas une association entre JOUEUR et EPREUVE, car un joueur peut tenter plusieurs fois la même épreuve. Avec une association il n'y aurait qu'une seule tentative possible par couple (joueur, épreuve).
 
@@ -49,19 +49,14 @@ Les stocker ferait une donnée en double qui pourrait devenir fausse.
 
 Elles seront ajoutées dans la partie 2 (CHECK ou triggers) :
 - une équipe a au maximum 5 membres ;
-- un joueur ne peut soumettre que pour une épreuve d'un événement où son équipe est inscrite (et pas disqualifiée), pareil pour débloquer un indice ;
 - le capitaine doit être membre de son équipe ;
+- une équipe ne peut être disqualifiée que d'un événement où elle est inscrite ;
+- un joueur ne peut soumettre que pour une épreuve d'un événement où son équipe est inscrite (et pas disqualifiée), pareil pour débloquer un indice ;
 - la date de fin d'un événement est après la date de début ;
 - difficulté ∈ {facile, moyen, difficile}, points > 0.
-
-## Améliorations
-
-- Une entité PAYS au lieu d'un champ texte libre, pour avoir des noms de pays cohérents.
-- POUR_LE_COMPTE_DE : on garde l'équipe pour laquelle la soumission a été faite. Si le joueur change d'équipe plus tard, le score de son ancienne équipe ne change pas.
-- La date de création de l'équipe.
 
 ## 3FN
 
 - **1FN** : tous les attributs sont atomiques, pas de liste (par exemple les membres d'une équipe ne sont pas une liste dans EQUIPE, c'est l'association APPARTENIR).
-- **2FN** : les tables avec une clé composée (INSCRIPTION, DEBLOQUER) ont des attributs qui dépendent de toute la clé (la date d'inscription dépend de l'équipe ET de l'événement).
-- **3FN** : pas de dépendance entre attributs non clés. Par exemple le nom du pays dépend du code pays, donc il est dans PAYS et pas dans PARTICIPANT. Pareil pour le domaine qui est dans DOMAINE.
+- **2FN** : pour les associations avec plusieurs entités (S_INSCRIRE, DISQUALIFIER, DEBLOQUER), les attributs dépendent des deux à la fois (la date d'inscription dépend de l'équipe ET de l'événement).
+- **3FN** : pas de dépendance entre attributs non clés. Par exemple le domaine d'une épreuve est dans une entité DOMAINE à part, et le score n'est pas stocké.
